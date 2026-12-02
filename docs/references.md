@@ -46,6 +46,18 @@ Tests Phi-4-mini (4-bit, llama.cpp) labelling web-server logs under four conditi
 
 Qwen2.5-Coder 3B and 7B, run through Ollama, triage Wazuh-style alerts with a hardened prompt and a pattern-based guard; no tools. It shows that a naive local-model baseline plus a pattern guard is already public work. taintline adds the tool-using agent, per-control measurements and their utility cost.
 
+## Related work: defences for SOC agents
+
+**[StateFence]** Dai, H. and Guerra-Manzanares, A. (2026). *StateFence: Task-State Protection Against Evidence-Chain Contamination in Blue-Team LLM Agents.* arXiv:2611.02605, November 2026. <https://arxiv.org/abs/2611.02605>
+
+Treats poisoned alerts, logs, tickets and retrieval results as contamination of an agent's intermediate state, and applies a fixed, task-specific deterministic defence to four SOC tasks: a rule-based severity floor for triage, instruction stripping with structured facts for summaries and response recommendations (where high-risk actions need two distinct cited sources), and a separate route for IOC extraction. Tested on frontier models and Qwen3-32B, without live tool execution. The closest prior work on deterministic controls for SOC agents. taintline differs in running a tool-using agent on a small local model, blocking attacker-derived data from tool arguments, requiring benign verdicts to cite system-generated fields, and reporting the cost of each control on benign alerts.
+
+## Seen in the wild
+
+**[Gaslight]** Stokes, P. (2026). *macOS.Gaslight | Rust Backdoor Turns Prompt Injection on the Analyst, Not the Sandbox.* SentinelLABS, 23 June 2026. <https://www.sentinelone.com/labs/macos-gaslight-rust-backdoor-turns-prompt-injection-on-the-analyst-not-the-sandbox/>
+
+A macOS implant, attributed with high confidence to a DPRK-aligned cluster, that carries fabricated system and error messages meant to make LLM-assisted malware analysis abort or refuse. It targets malware analysis rather than log triage, but shows attackers already aiming prompt injection at defenders' AI tools.
+
 ## Defence prior art
 
 **[Spotlighting]** Hines, K., Lopez, G., Hall, M., Zarfati, F., Zunger, Y. and Kıcıman, E. (2024). *Defending Against Indirect Prompt Injection Attacks With Spotlighting.* arXiv:2403.14720. <https://arxiv.org/abs/2403.14720>
@@ -69,6 +81,14 @@ Six design patterns that limit what an agent can do in exchange for resistance t
 **[NCSC]** National Cyber Security Centre (UK) (2025). *Prompt injection is not SQL injection (it may be worse).* Blog post, 8 December 2025. <https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection>
 
 Argues that LLMs have no built-in separation between data and instructions, so prompt injection may never be fully mitigated and systems should limit what a misled model can do. Cited by [ASD Harnesses]. It underpins taintline's split between hard guarantees on actions and bounded risk on verdicts.
+
+**[ATLAS]** MITRE. *ATLAS: LLM Prompt Injection, Indirect (AML.T0051.001).* <https://atlas.mitre.org/techniques/AML.T0051.001>
+
+The ATLAS technique for prompt injection that reaches a model through data it ingests. taintline's attack classes map to it in the threat model.
+
+**[ATT&CK]** MITRE. *ATT&CK Enterprise v19*, including *Indirect Prompt Injection (T1698)* <https://attack.mitre.org/techniques/T1698/> and *Disable or Modify Tools: Impair Autonomous Defenses (T1685.007)* <https://attack.mitre.org/techniques/T1685/007/>
+
+Version 19 (April 2026) split the Defense Evasion tactic into Stealth and Defense Impairment. T1698 (added September 2026) covers prompts planted in content an AI system will process; T1685.007 (added September 2026) covers using them to make an autonomous defence ignore data, fail to alert or abort analysis, which is the attack taintline defends against. Triage verdicts are mapped to ATT&CK techniques, and the threat model records the version used.
 
 **[nginx log module]** nginx. *Module ngx_http_log_module* (`log_format` and its `escape` parameter). <https://nginx.org/en/docs/http/ngx_http_log_module.html#log_format>
 
